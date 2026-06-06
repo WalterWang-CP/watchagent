@@ -1,4 +1,9 @@
 from fastapi import FastAPI
+from sqlalchemy import func
+from sqlalchemy.orm import Session
+
+from app.database import Base, engine, SessionLocal
+from app.models import NotableEvent, WeatherReading
 
 app = FastAPI(
     title="WatchAgent Weather Monitor",
@@ -7,10 +12,23 @@ app = FastAPI(
 )
 
 
+@app.on_event("startup")
+def startup():
+    Base.metadata.create_all(bind=engine)
+
+
 @app.get("/health")
 def health_check():
-    return {
-        "status": "ok",
-        "readings_stored": 0,
-        "events_stored": 0,
-    }
+    db: Session = SessionLocal()
+
+    try:
+        readings_stored = db.query(func.count(WeatherReading.id)).scalar()
+        events_stored = db.query(func.count(NotableEvent.id)).scalar()
+
+        return {
+            "status": "ok",
+            "readings_stored": readings_stored,
+            "events_stored": events_stored,
+        }
+    finally:
+        db.close()
