@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.database import Base, engine, SessionLocal
 from app.models import NotableEvent, WeatherReading
+from app.api.readings import router as readings_router
 
 app = FastAPI(
     title="WatchAgent Weather Monitor",
@@ -11,6 +12,7 @@ app = FastAPI(
     version="1.0.0",
 )
 
+app.include_router(readings_router)
 
 @app.on_event("startup")
 def startup():
