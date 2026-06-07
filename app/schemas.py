@@ -18,3 +18,21 @@ class WeatherReadingResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class NotableEventResponse(BaseModel):
+    id: int
+    city: str
+    event_type: str
+    severity: str
+    message: str
+    reason: str
+    reading_time: datetime
+    temperature_2m: float | None
+    apparent_temperature: float | None
+    precipitation: float | None
+    wind_speed_10m: float | None
+    weather_code: int | None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True       
