@@ -1,11 +1,18 @@
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+import os
+import time
 
-from app.database import SessionLocal
+from dotenv import load_dotenv
+
+from app.database import Base, engine, SessionLocal
 from app.event_detector import detect_events_for_reading
 from app.models import NotableEvent, WeatherReading
 from app.weather_client import fetch_all_cities_weather
 
+
+load_dotenv()
+POLL_INTERVAL_SECONDS = int(os.getenv("POLL_INTERVAL_SECONDS", "300"))
 
 def save_weather_reading(db: Session, reading_data: dict) -> WeatherReading | None:
     reading = WeatherReading(**reading_data)
@@ -32,6 +39,7 @@ def save_events_for_reading(db: Session, reading: WeatherReading) -> int:
 
 
 def poll_once() -> dict:
+    Base.metadata.create_all(bind=engine)
     db = SessionLocal()
 
     stored_count = 0
@@ -70,6 +78,17 @@ def poll_once() -> dict:
         db.close()
 
 
+def run_forever() -> None:
+    while True:
+        result = poll_once()
+        print(result, flush=True)
+        time.sleep(POLL_INTERVAL_SECONDS)
+
+
 if __name__ == "__main__":
-    result = poll_once()
-    print(result)
+    mode = os.getenv("POLLER_MODE", "forever")
+
+    if mode == "once":
+        print(poll_once(), flush=True)
+    else:
+        run_forever()

@@ -20,9 +20,12 @@ def get_readings(
         query = query.filter(WeatherReading.city == city)
 
     readings = (
-        query.order_by(WeatherReading.reading_time.desc())
-        .limit(limit)
-        .all()
+    query.order_by(
+        WeatherReading.reading_time.desc(),
+        WeatherReading.city.asc(),
     )
+    .limit(limit)
+    .all()
+)
 
     return readings
