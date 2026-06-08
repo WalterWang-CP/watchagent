@@ -1,0 +1,44 @@
+# Event Detection Rules for WatchAgent
+
+The event detection system should identify weather readings that are notable, explainable, and useful.
+
+## Current event types
+
+The system currently detects:
+
+- heavy_precipitation
+- strong_wind
+- feels_like_gap
+
+## Event quality rules
+
+Every event must include:
+
+- city
+- event_type
+- severity
+- message
+- reason
+- reading_time
+
+The reason must explain why the reading was considered notable.
+
+## Avoid weak event logic
+
+Do not add events that only use vague or unexplained thresholds.
+
+Bad example:
+
+- temperature > 30
+
+Better example:
+
+- Detect a large temperature change compared with the previous reading in the same city.
+- Detect a large gap between actual temperature and apparent temperature.
+- Detect precipitation or wind levels that may affect commuting or safety.
+
+## Testing rules
+
+When changing event detection logic, update tests in tests/test_event_detection.py.
+
+Tests should use controlled fake readings and should not depend on live weather.

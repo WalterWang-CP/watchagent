@@ -1,0 +1,34 @@
+# Database Rules for WatchAgent
+
+This project uses SQLAlchemy and SQLite.
+
+## Database tables
+
+The main tables are:
+
+- weather_readings
+- notable_events
+
+## Deduplication rule
+
+Weather readings must not be duplicated for the same city and same reading_time.
+
+The WeatherReading model must keep a unique constraint on:
+
+- city
+- reading_time
+
+## Storage rules
+
+- Store raw weather readings in weather_readings.
+- Store notable weather events in notable_events.
+- Do not commit local database files.
+- Do not commit .env files.
+- Keep generated database files inside data/ or Docker volumes.
+
+## Session rules
+
+- Use SessionLocal from app/database.py for scripts and background workers.
+- Use get_db from app/database.py for FastAPI endpoints.
+- Always close database sessions after use.
+- Roll back the database session when an insert fails.

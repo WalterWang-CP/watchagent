@@ -1,0 +1,27 @@
+# API Rules for WatchAgent
+
+This project exposes a FastAPI weather monitoring API.
+
+## Required endpoints
+
+The API must include:
+
+- GET /health
+- GET /readings
+- GET /events
+
+## API response expectations
+
+- API responses should be JSON.
+- /health must return status, readings_stored, and events_stored.
+- /readings must return a list of stored weather readings.
+- /events must return a list of notable weather events.
+- /readings and /events should support optional city filtering.
+- /readings and /events should support a limit query parameter.
+
+## Style rules
+
+- Keep route logic small and readable.
+- Use schemas from app/schemas.py for response models.
+- Use get_db from app/database.py for database sessions.
+- Do not call the Open-Meteo API directly from route files.
